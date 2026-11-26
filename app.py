@@ -2,6 +2,7 @@
 
 Run locally:  streamlit run app.py
 """
+import glob
 import os
 
 import pandas as pd
@@ -13,7 +14,28 @@ import analysis as an
 
 st.set_page_config(page_title="Caraga Palay Dashboard", page_icon="🌾", layout="wide")
 
-DATA_PATH = os.path.join(os.path.dirname(__file__), "data", "clean_palay_caraga.csv")
+BASE_DIR = os.path.dirname(os.path.abspath(__file__))
+
+
+def find_data_file():
+    """Look for the cleaned CSV in data/ first, then in the main folder."""
+    for folder in [os.path.join(BASE_DIR, "data"), BASE_DIR]:
+        exact = os.path.join(folder, "clean_palay_caraga.csv")
+        if os.path.exists(exact):
+            return exact
+        others = sorted(glob.glob(os.path.join(folder, "*palay*.csv")))
+        if others:
+            return others[0]
+    return None
+
+
+DATA_PATH = find_data_file()
+if DATA_PATH is None:
+    st.error(
+        "The data file was not found. Upload clean_palay_caraga.csv to the 'data' folder "
+        "of your GitHub repository (path: data/clean_palay_caraga.csv), then reboot the app."
+    )
+    st.stop()
 COLORS = {
     "Agusan del Norte": "#2F6B3A",
     "Agusan del Sur": "#C98A1B",
